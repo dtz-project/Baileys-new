@@ -4,7 +4,15 @@ import type { AuthenticationState, SocketConfig, WAVersion } from '../Types'
 import { Browsers } from '../Utils/browser-utils'
 import logger from '../Utils/logger'
 
-const version = [2, 3000, 1054660005]
+// WhatsApp Web version. If WhatsApp rejects connections with 405 after an app update,
+// set WA_VERSION env var (e.g. "2.3000.1054660005") to the latest version without redeploying code.
+const DEFAULT_WA_VERSION: WAVersion = [2, 3000, 1054660005]
+const parseWaVersion = (raw?: string): WAVersion | null => {
+	if (!raw) return null
+	const parts = raw.trim().split('.').map(Number)
+	return parts.length === 3 && parts.every(n => Number.isInteger(n) && n >= 0) ? (parts as WAVersion) : null
+}
+const version: WAVersion = parseWaVersion(process.env.WA_VERSION) ?? DEFAULT_WA_VERSION
 
 export const UNAUTHORIZED_CODES = [401, 403, 419]
 
